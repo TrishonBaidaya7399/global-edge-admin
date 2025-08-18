@@ -1,16 +1,13 @@
 import { UniversityForm } from '@/components/admin/university-form';
+import GlobalHeader from '@/components/global/GlobalHeader';
 
 export default function NewUniversityPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-foreground text-3xl font-bold">
-          Add New University
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Create a new university profile with all required information
-        </p>
-      </div>
+    <div className="space-y-1">
+      <GlobalHeader
+        title="Add New University"
+        subTitle="Create a new university profile with all required information"
+      />
 
       <UniversityForm />
     </div>

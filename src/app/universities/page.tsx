@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,64 +36,56 @@ import {
   Eye,
   Star,
 } from 'lucide-react';
-
-// Mock data - replace with actual API calls
-const mockUniversities = [
-  {
-    id: '1',
-    name: 'University of Technology Malaysia',
-    short_name: 'UTM',
-    country: 'Malaysia',
-    city: 'Johor Bahru',
-    logo_url: '/placeholder.svg?height=40&width=40',
-    university_type: 'public',
-    established_year: 1984,
-    total_students: 25000,
-    is_featured: true,
-    is_active: true,
-  },
-  {
-    id: '2',
-    name: 'International University of Business',
-    short_name: 'IUB',
-    country: 'United Kingdom',
-    city: 'London',
-    logo_url: '/placeholder.svg?height=40&width=40',
-    university_type: 'private',
-    established_year: 1995,
-    total_students: 8500,
-    is_featured: false,
-    is_active: true,
-  },
-];
+import { useGetUniversitiesQuery } from '../store/apis/universityApi';
+import { TUniversities } from '@/types/university';
+import GlobalPagination from '@/components/global/GlobalPagination';
+import GlobalHeader from '@/components/global/GlobalHeader';
+import { TCountry } from '@/types/country';
 
 export default function UniversitiesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [universities] = useState(mockUniversities);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+  });
+  const { data } = useGetUniversitiesQuery({
+    page: pagination.page,
+    limit: pagination.limit,
+  });
+
+  useEffect(() => {
+    if (data) {
+      setPagination((prev) => ({
+        ...prev,
+        total: data.data.pagination.total || 0,
+      }));
+    }
+  }, [data]);
+
+  const universities: TUniversities[] = data?.data?.universities || [];
 
   const filteredUniversities = universities.filter(
     (uni) =>
       uni.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      uni.country.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      // uni.country.toLowerCase().includes(searchTerm.toLowerCase()) ||
       uni.city.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-foreground text-3xl font-bold">Universities</h1>
-          <p className="text-muted-foreground mt-2">
-            Manage university profiles and information
-          </p>
-        </div>
-        <Link href="/universities/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Add University
-          </Button>
-        </Link>
-      </div>
+    <div className="space-y-1">
+      <GlobalHeader
+        title="Universities"
+        subTitle="Manage university profiles and information"
+        buttons={
+          <Link href="/universities/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add University
+            </Button>
+          </Link>
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -129,7 +121,7 @@ export default function UniversitiesPage() {
               </TableHeader>
               <TableBody>
                 {filteredUniversities.map((university) => (
-                  <TableRow key={university.id}>
+                  <TableRow key={university._id}>
                     <TableCell>
                       <div className="flex items-center space-x-3">
                         <Avatar className="h-10 w-10">
@@ -159,7 +151,7 @@ export default function UniversitiesPage() {
                       <div>
                         <p className="font-medium">{university.city}</p>
                         <p className="text-muted-foreground text-sm">
-                          {university.country}
+                          {(university.country as TCountry)?.name}
                         </p>
                       </div>
                     </TableCell>
@@ -193,13 +185,13 @@ export default function UniversitiesPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem asChild>
-                            <Link href={`/universities/${university.id}`}>
+                            <Link href={`/universities/${university._id}`}>
                               <Eye className="mr-2 h-4 w-4" />
                               View Details
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem asChild>
-                            <Link href={`/universities/${university.id}/edit`}>
+                            <Link href={`/universities/${university._id}/edit`}>
                               <Edit className="mr-2 h-4 w-4" />
                               Edit
                             </Link>
@@ -215,6 +207,16 @@ export default function UniversitiesPage() {
                 ))}
               </TableBody>
             </Table>
+
+            <GlobalPagination
+              key={'_id'}
+              onPageChange={(page, limit) =>
+                setPagination((prev) => ({ ...prev, page, limit }))
+              }
+              currentPage={pagination.page}
+              totalItems={pagination.total}
+              itemsPerPage={pagination.limit}
+            />
           </div>
 
           {filteredUniversities.length === 0 && (

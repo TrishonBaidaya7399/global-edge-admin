@@ -1,8 +1,10 @@
+import { TCountry } from './country';
+
 export type TUniversities = {
   _id?: string;
   name: string;
   short_name: string;
-  country: string;
+  country: TCountry | string;
   city: string;
   state_province: string;
   logo_url: string;

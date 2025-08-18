@@ -3,8 +3,8 @@ import { baseApi } from './baseApi';
 const universityApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getUniversities: build.query({
-      query: () => ({
-        url: '/university',
+      query: ({ page, limit }: { page: number; limit: number }) => ({
+        url: `/university?page=${page}&limit=${limit}`,
         method: 'GET',
       }),
     }),

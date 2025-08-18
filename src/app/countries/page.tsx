@@ -4,6 +4,14 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   Card,
   CardContent,
   CardDescription,
@@ -26,73 +34,80 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Plus, Search, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
-
-// Mock data - replace with actual API calls
-const mockCountries = [
-  {
-    id: '1',
-    name: 'Malaysia',
-    code: 'MY',
-    phone_code: '+60',
-    flag_url: '/placeholder.svg?height=20&width=30',
-    is_active: true,
-    universities_count: 25,
-    applications_count: 150,
-  },
-  {
-    id: '2',
-    name: 'United Kingdom',
-    code: 'GB',
-    phone_code: '+44',
-    flag_url: '/placeholder.svg?height=20&width=30',
-    is_active: true,
-    universities_count: 18,
-    applications_count: 89,
-  },
-  {
-    id: '3',
-    name: 'United States',
-    code: 'US',
-    phone_code: '+1',
-    flag_url: '/placeholder.svg?height=20&width=30',
-    is_active: true,
-    universities_count: 32,
-    applications_count: 203,
-  },
-  {
-    id: '4',
-    name: 'Australia',
-    code: 'AU',
-    phone_code: '+61',
-    flag_url: '/placeholder.svg?height=20&width=30',
-    is_active: true,
-    universities_count: 12,
-    applications_count: 67,
-  },
-];
+import GlobalHeader from '@/components/global/GlobalHeader';
+import { useGetCountriesQuery } from '../store/apis/countryApi';
+import { TCountry } from '@/types/country';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import Image from 'next/image';
 
 export default function CountriesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [countries] = useState(mockCountries);
+  const { data } = useGetCountriesQuery(undefined);
+  const countries: (TCountry & {
+    universities_count: number;
+    applications_count?: number;
+  })[] = data?.data?.countries || [];
+  const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<any>(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    code: '',
+    phone_code: '',
+    flag_url: '',
+    is_active: true,
+  });
 
-  const filteredCountries = countries.filter((country) =>
-    country.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const handleAddCountry = () => {
+    setSelectedCountry(null);
+    setFormData({
+      name: '',
+      code: '',
+      phone_code: '',
+      flag_url: '',
+      is_active: true,
+    });
+    setIsAddEditModalOpen(true);
+  };
+
+  const handleEditCountry = (country: any) => {
+    setSelectedCountry(country);
+    setFormData({
+      name: country.name,
+      code: country.code,
+      phone_code: country.phone_code,
+      flag_url: country.flag_url || '',
+      is_active: country.is_active,
+    });
+    setIsAddEditModalOpen(true);
+  };
+
+  const handleDeleteCountry = (country: any) => {
+    setSelectedCountry(country);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    // TODO: Implement delete logic
+    console.log('[v0] Deleting country:', selectedCountry);
+    setIsDeleteModalOpen(false);
+  };
+
+  const handleSaveCountry = async () => {};
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-foreground text-3xl font-bold">Countries</h1>
-          <p className="text-muted-foreground mt-2">
-            Manage supported countries and regions
-          </p>
-        </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Country
-        </Button>
-      </div>
+    <div className="space-y-1">
+      <GlobalHeader
+        title="Countries"
+        subTitle="Manage supported countries and regions"
+        buttons={
+          <Button onClick={handleAddCountry}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Country
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -128,11 +143,13 @@ export default function CountriesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredCountries.map((country) => (
-                  <TableRow key={country.id}>
+                {countries.map((country) => (
+                  <TableRow key={country._id}>
                     <TableCell>
                       <div className="flex items-center space-x-3">
-                        <img
+                        <Image
+                          height={300}
+                          width={300}
                           src={country.flag_url || '/placeholder.svg'}
                           alt={`${country.name} flag`}
                           className="h-4 w-6 rounded object-cover"
@@ -150,12 +167,12 @@ export default function CountriesPage() {
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">
-                        {country.universities_count}
+                        {country?.universities_count}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">
-                        {country.applications_count}
+                        {country?.applications_count}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -173,11 +190,16 @@ export default function CountriesPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => handleEditCountry(country)}
+                          >
                             <Edit className="mr-2 h-4 w-4" />
                             Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => handleDeleteCountry(country)}
+                          >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete
                           </DropdownMenuItem>
@@ -191,6 +213,148 @@ export default function CountriesPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* ================================== */}
+      <Dialog open={isAddEditModalOpen} onOpenChange={setIsAddEditModalOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedCountry ? 'Edit Country' : 'Add New Country'}
+            </DialogTitle>
+            <DialogDescription>
+              {selectedCountry
+                ? 'Update the country information below.'
+                : 'Enter the details for the new country.'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">
+                Name
+              </Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                className="col-span-3"
+                placeholder="e.g., Malaysia"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="code" className="text-right">
+                Code
+              </Label>
+              <Input
+                id="code"
+                value={formData.code}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    code: e.target.value.toUpperCase(),
+                  })
+                }
+                className="col-span-3"
+                placeholder="e.g., MY"
+                maxLength={2}
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="phone_code" className="text-right">
+                Phone Code
+              </Label>
+              <Input
+                id="phone_code"
+                value={formData.phone_code}
+                onChange={(e) =>
+                  setFormData({ ...formData, phone_code: e.target.value })
+                }
+                className="col-span-3"
+                placeholder="e.g., +60"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="flag_url" className="text-right">
+                Flag URL
+              </Label>
+              <Input
+                id="flag_url"
+                value={formData.flag_url}
+                onChange={(e) =>
+                  setFormData({ ...formData, flag_url: e.target.value })
+                }
+                className="col-span-3"
+                placeholder="https://..."
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="is_active" className="text-right">
+                Active
+              </Label>
+              <Switch
+                id="is_active"
+                checked={formData.is_active}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, is_active: checked })
+                }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsAddEditModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleSaveCountry}>
+              {selectedCountry ? 'Update' : 'Create'} Country
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Delete Country</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete "{selectedCountry?.name}"? This
+              action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <div className="bg-muted rounded-lg p-4">
+              <div className="flex items-center space-x-3">
+                <img
+                  src={selectedCountry?.flag_url || '/placeholder.svg'}
+                  alt={`${selectedCountry?.name} flag`}
+                  className="h-4 w-6 rounded object-cover"
+                />
+                <div>
+                  <p className="font-medium">{selectedCountry?.name}</p>
+                  <p className="text-muted-foreground text-sm">
+                    {selectedCountry?.universities_count} universities,{' '}
+                    {selectedCountry?.applications_count} applications
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsDeleteModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmDelete}>
+              Delete Country
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

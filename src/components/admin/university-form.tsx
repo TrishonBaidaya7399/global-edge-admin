@@ -134,7 +134,7 @@ export function UniversityForm({
               <div className="space-y-2">
                 <Label htmlFor="country">Country *</Label>
                 <Select
-                  value={formData.country}
+                  value={formData.country as string}
                   onValueChange={(value) => handleInputChange('country', value)}
                 >
                   <SelectTrigger>
