@@ -1,4 +1,5 @@
 import { baseApi } from './baseApi';
+import { tagTypes } from './tagtypes';
 
 const universityApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -7,6 +8,7 @@ const universityApi = baseApi.injectEndpoints({
         url: `/university?page=${page}&limit=${limit}`,
         method: 'GET',
       }),
+      providesTags: [tagTypes.universities],
     }),
     addUniversities: build.mutation({
       query: (data) => ({
@@ -14,6 +16,7 @@ const universityApi = baseApi.injectEndpoints({
         method: 'POST',
         data,
       }),
+      invalidatesTags: [tagTypes.universities],
     }),
   }),
 });
