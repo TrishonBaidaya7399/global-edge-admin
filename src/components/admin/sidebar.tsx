@@ -20,9 +20,14 @@ import {
 
 const navigation = [
   {
-    name: 'Dashboard',
-    href: '/',
-    icon: Home,
+    name: 'Field Categories',
+    href: '/field-categories',
+    icon: BookOpen,
+  },
+  {
+    name: 'Countries',
+    href: '/countries',
+    icon: Globe,
   },
   {
     name: 'Universities',
@@ -35,39 +40,9 @@ const navigation = [
     icon: GraduationCap,
   },
   {
-    name: 'Field Categories',
-    href: '/field-categories',
-    icon: BookOpen,
-  },
-  {
     name: 'Applications',
     href: '/applications',
     icon: FileText,
-  },
-  {
-    name: 'Scholarships',
-    href: '/scholarships',
-    icon: Award,
-  },
-  {
-    name: 'Countries',
-    href: '/countries',
-    icon: Globe,
-  },
-  {
-    name: 'Statistics',
-    href: '/statistics',
-    icon: BarChart3,
-  },
-  {
-    name: 'Content & FAQs',
-    href: '/content',
-    icon: HelpCircle,
-  },
-  {
-    name: 'Settings',
-    href: '/settings',
-    icon: Settings,
   },
 ];
 

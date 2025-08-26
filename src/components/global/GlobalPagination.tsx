@@ -136,10 +136,10 @@ const GlobalPagination: React.FC<PaginationProps> = ({
             <button
               onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className={`text-gray relative inline-flex items-center rounded-l-md px-2 py-2 ${
+              className={`text-gray relative inline-flex items-center rounded-l-md border px-2 py-2 ${
                 currentPage === 1
                   ? 'cursor-not-allowed'
-                  : 'hover:text-gray hover:border-gray hover:border'
+                  : 'hover:text-gray hover:border-gray hover:bg-background'
               }`}
             >
               <span className="sr-only">Previous</span>
@@ -162,10 +162,10 @@ const GlobalPagination: React.FC<PaginationProps> = ({
                 handlePageChange(Math.min(totalPages, currentPage + 1))
               }
               disabled={currentPage === totalPages}
-              className={`text-gray relative inline-flex items-center rounded-r-md px-2 py-2 ${
+              className={`text-gray relative inline-flex items-center rounded-r-md border px-2 py-2 ${
                 currentPage === totalPages
                   ? 'cursor-not-allowed'
-                  : 'hover:text-gray hover:border-gray hover:border'
+                  : 'hover:text-gray hover:border-gray hover:bg-background'
               }`}
             >
               <span className="sr-only">Next</span>

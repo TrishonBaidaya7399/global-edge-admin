@@ -4,8 +4,16 @@ import { tagTypes } from './tagtypes';
 const universityApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getUniversities: build.query({
-      query: ({ page, limit }: { page: number; limit: number }) => ({
-        url: `/university?page=${page}&limit=${limit}`,
+      query: ({
+        page,
+        limit,
+        select,
+      }: {
+        page: number;
+        limit: number;
+        select?: string;
+      }) => ({
+        url: `/university?page=${page}&limit=${limit}&select=${select}`,
         method: 'GET',
       }),
       providesTags: [tagTypes.universities],

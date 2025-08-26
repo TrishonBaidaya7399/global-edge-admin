@@ -2,7 +2,7 @@
 
 import type React from 'react';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,17 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Save, ArrowLeft, Plus, X } from 'lucide-react';
 import Link from 'next/link';
-import { TProgram } from '@/types/program';
+import { useGetUniversitiesQuery } from '@/app/store/apis/universityApi';
+import { TUniversities } from '@/types/university';
+import { useGetCategoriesQuery } from '@/app/store/apis/categoryApi';
+import Editor from '../editor/Editor';
+import { IFieldCategory } from '@/app/field-categories/page';
+import {
+  useCreateProgramMutation,
+  useUpdateProgramMutation,
+} from '@/app/store/apis/programApi';
+import { toast } from 'sonner';
+import { TCreateProgram, TProgram } from '@/types/program';
 
 interface ProgramFormProps {
   program?: TProgram; // Replace with proper type
@@ -36,12 +46,13 @@ interface ProgramFormProps {
 
 export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
   const router = useRouter();
-  const [formData, setFormData] = useState<TProgram>({
+  const [updateProgram] = useUpdateProgramMutation();
+  const [formData, setFormData] = useState<TCreateProgram>({
     name: program?.name || '',
     concentration: program?.concentration || '',
-    university: program?.university || '',
-    degree_type_id: program?.degree_type_id || '',
-    field_subcategory_id: program?.field_subcategory_id || '',
+    university: program?.university?._id || '',
+    degree_type: program?.degree_type || 'certificate',
+    category: program?.category?._id || '',
     description: program?.description || '',
     overview: program?.overview || '',
     duration_months: program?.duration_months || 0,
@@ -59,6 +70,21 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     is_featured: program?.is_featured || false,
     is_active: program?.is_active ?? true,
   });
+
+  const { data: uniData } = useGetUniversitiesQuery({
+    limit: 100,
+    page: 1,
+    select: '_id name',
+  });
+  const universities: TUniversities[] = uniData?.data?.universities || [];
+  const [createProgram] = useCreateProgramMutation();
+
+  const { data: catData } = useGetCategoriesQuery({
+    tree: false,
+    select: '_id name',
+  });
+
+  const categories: IFieldCategory[] = catData?.data || [];
 
   const [admissionRequirements, setAdmissionRequirements] = useState([
     {
@@ -80,18 +106,59 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     },
   ]);
 
+  useEffect(() => {
+    if (program) {
+      setFormData({
+        name: program?.name || '',
+        concentration: program?.concentration || '',
+        university: program?.university?._id || '',
+        degree_type: program?.degree_type || 'certificate',
+        category: program?.category?._id || '',
+        description: program?.description || '',
+        overview: program?.overview || '',
+        duration_months: program?.duration_months || 0,
+        duration_display: program?.duration_display || '',
+        study_mode: program?.study_mode || 'full-time',
+        attendance_type: program?.attendance_type || 'on-campus',
+        language_of_instruction: program?.language_of_instruction || 'English',
+        total_credits: program?.total_credits || 0,
+        application_fee: program?.application_fee || 0,
+        tuition_fee_local: program?.tuition_fee_local || 0,
+        tuition_fee_international: program?.tuition_fee_international || 0,
+        tuition_fee_currency: program?.tuition_fee_currency || 'USD',
+        tuition_fee_period: program?.tuition_fee_period || 'per_year',
+        intake_months: program?.intake_months || [],
+        is_featured: program?.is_featured || false,
+        is_active: program?.is_active ?? true,
+      });
+      setAdmissionRequirements(program.admission_requirements);
+      setLanguageRequirements(program.language_requirements);
+    }
+  }, [program]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission - replace with actual API call
-    console.log('Form submitted:', {
-      formData,
+    const payload = {
+      ...formData,
       admissionRequirements,
       languageRequirements,
-    });
-    router.push('/admin/programs');
+    };
+
+    try {
+      let res = null;
+      if (program) {
+        res = await updateProgram({ id: program._id, data: payload }).unwrap();
+      } else {
+        res = await createProgram(payload).unwrap();
+      }
+      toast.success(res.message);
+      router.push('/programs');
+    } catch (err: any) {
+      toast.error(err?.data?.message);
+    }
   };
 
-  const handleInputChange = (field: string, value: any) => {
+  const handleInputChange = (field: keyof TCreateProgram, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -127,17 +194,8 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Link href="/admin/programs">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Programs
-          </Button>
-        </Link>
-      </div>
-
-      <Tabs defaultValue="basic" className="space-y-6">
+    <form onSubmit={handleSubmit}>
+      <Tabs defaultValue="basic" className="space-y-4">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="basic">Basic Info</TabsTrigger>
           <TabsTrigger value="academic">Academic Details</TabsTrigger>
@@ -145,7 +203,7 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
           <TabsTrigger value="financial">Financial & Status</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="basic" className="space-y-6">
+        <TabsContent value="basic" className="space-y-4">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Program Information */}
             <Card>
@@ -182,23 +240,22 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="university_id">University *</Label>
+                  <Label htmlFor="university">University *</Label>
                   <Select
                     value={formData.university}
                     onValueChange={(value) =>
-                      handleInputChange('university_id', value)
+                      handleInputChange('university', value)
                     }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select university" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">
-                        University of Technology Malaysia
-                      </SelectItem>
-                      <SelectItem value="2">
-                        International University of Business
-                      </SelectItem>
+                      {universities?.map((uni) => (
+                        <SelectItem key={uni._id} value={uni._id}>
+                          {uni.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -207,20 +264,20 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                   <div className="space-y-2">
                     <Label htmlFor="degree_type_id">Degree Type *</Label>
                     <Select
-                      value={formData.degree_type_id}
+                      value={formData.degree_type}
                       onValueChange={(value) =>
-                        handleInputChange('degree_type_id', value)
+                        handleInputChange('degree_type', value)
                       }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select degree" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="1">Certificate</SelectItem>
-                        <SelectItem value="2">Diploma</SelectItem>
-                        <SelectItem value="3">Bachelor's</SelectItem>
-                        <SelectItem value="4">Master's</SelectItem>
-                        <SelectItem value="5">PhD</SelectItem>
+                        <SelectItem value="certificate">Certificate</SelectItem>
+                        <SelectItem value="diploma">Diploma</SelectItem>
+                        <SelectItem value="bachelor">Bachelor's</SelectItem>
+                        <SelectItem value="master">Master's</SelectItem>
+                        <SelectItem value="phd">PhD</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -230,21 +287,20 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                       Field Category *
                     </Label>
                     <Select
-                      value={formData.field_subcategory_id}
+                      value={formData.category}
                       onValueChange={(value) =>
-                        handleInputChange('field_subcategory_id', value)
+                        handleInputChange('category', value)
                       }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select field" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="1">Computer Science</SelectItem>
-                        <SelectItem value="2">
-                          Business Administration
-                        </SelectItem>
-                        <SelectItem value="3">Medicine</SelectItem>
-                        <SelectItem value="4">Engineering</SelectItem>
+                        {categories?.map((cat) => (
+                          <SelectItem key={cat?._id} value={cat?._id}>
+                            {cat?.name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -263,27 +319,25 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="description">Short Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description || ''}
-                    onChange={(e) =>
-                      handleInputChange('description', e.target.value)
+                  <Editor
+                    // id="description"
+                    className="max-h-[500px]"
+                    content={formData.description || ''}
+                    onChange={(value) =>
+                      handleInputChange('description', value)
                     }
                     placeholder="Brief program description for listings"
-                    rows={3}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="overview">Detailed Overview</Label>
-                  <Textarea
-                    id="overview"
-                    value={formData.overview || ''}
-                    onChange={(e) =>
-                      handleInputChange('overview', e.target.value)
-                    }
+                  <Editor
+                    className="max-h-[500px]"
+                    key="overview"
+                    content={formData.overview || ''}
+                    onChange={(value) => handleInputChange('overview', value)}
                     placeholder="Comprehensive program overview, curriculum highlights, career prospects"
-                    rows={6}
                   />
                 </div>
               </CardContent>
@@ -436,10 +490,9 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                           className="flex items-center gap-1"
                         >
                           {monthLabel}
-                          <X
-                            className="h-3 w-3 cursor-pointer"
-                            onClick={() => removeIntakeMonth(month)}
-                          />
+                          <button onClick={() => removeIntakeMonth(month)}>
+                            <X className="h-3 w-3 cursor-pointer" />
+                          </button>
                         </Badge>
                       );
                     })}
@@ -809,7 +862,7 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
 
       {/* Form Actions */}
       <div className="flex justify-end space-x-4">
-        <Link href="/admin/programs">
+        <Link href="/programs">
           <Button variant="outline">Cancel</Button>
         </Link>
         <Button type="submit">

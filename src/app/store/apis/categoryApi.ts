@@ -4,9 +4,10 @@ import { tagTypes } from './tagtypes';
 const categoryApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getCategories: build.query({
-      query: () => ({
+      query: (params: { select?: string; tree?: boolean }) => ({
         url: '/category',
         method: 'GET',
+        params,
       }),
       providesTags: [tagTypes.category],
     }),

@@ -44,7 +44,7 @@ export function UniversityForm({
   const countries: TCountry[] = countryData?.data?.countries || [];
 
   const router = useRouter();
-  const [formData, setFormData] = useState<TUniversities>({
+  const [formData, setFormData] = useState<Partial<TUniversities>>({
     name: university?.name || '',
     short_name: university?.short_name || '',
     country: university?.country || '',

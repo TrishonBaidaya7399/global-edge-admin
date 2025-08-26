@@ -41,80 +41,104 @@ import {
   Trash2,
   Eye,
   Star,
+  Trash,
 } from 'lucide-react';
-
-// Mock data - replace with actual API calls
-const mockPrograms = [
-  {
-    id: '1',
-    name: 'Master of Business Administration',
-    concentration: 'Strategic Management',
-    university_name: 'University of Technology Malaysia',
-    degree_type: "Master's",
-    field_category: 'Applied Sciences & Professions',
-    duration_display: '24 months',
-    study_mode: 'full-time',
-    tuition_fee_international: 25000,
-    tuition_fee_currency: 'USD',
-    is_featured: true,
-    is_active: true,
-  },
-  {
-    id: '2',
-    name: 'Bachelor of Computer Science',
-    concentration: 'Artificial Intelligence',
-    university_name: 'International University of Business',
-    degree_type: "Bachelor's",
-    field_category: 'Computer Science & IT',
-    duration_display: '48 months',
-    study_mode: 'full-time',
-    tuition_fee_international: 18000,
-    tuition_fee_currency: 'USD',
-    is_featured: false,
-    is_active: true,
-  },
-];
+import GlobalHeader from '@/components/global/GlobalHeader';
+import {
+  useGetProgramsQuery,
+  useDeleteProgramMutation,
+  useCreateProgramMutation,
+} from '../store/apis/programApi';
+import { TProgram } from '@/types/program'; // Assuming you have a toast component for notifications
+import { toast } from 'sonner';
+import { useGetUniversitiesQuery } from '../store/apis/universityApi';
+import { TUniversities } from '@/types/university';
+import { useGetCategoriesQuery } from '../store/apis/categoryApi';
+import { IFieldCategory } from '../field-categories/page';
+import GlobalPagination from '@/components/global/GlobalPagination';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 export default function ProgramsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [universityFilter, setUniversityFilter] = useState('all');
   const [degreeFilter, setDegreeFilter] = useState('all');
   const [fieldFilter, setFieldFilter] = useState('all');
-  const [programs] = useState(mockPrograms);
-
-  const filteredPrograms = programs.filter((program) => {
-    const matchesSearch =
-      program.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      program.concentration.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      program.university_name.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesUniversity =
-      universityFilter === 'all' ||
-      program.university_name === universityFilter;
-    const matchesDegree =
-      degreeFilter === 'all' || program.degree_type === degreeFilter;
-    const matchesField =
-      fieldFilter === 'all' || program.field_category === fieldFilter;
-
-    return matchesSearch && matchesUniversity && matchesDegree && matchesField;
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
   });
 
+  const { data: uniData } = useGetUniversitiesQuery({
+    limit: 100,
+    page: 1,
+    select: '_id name',
+  });
+  const universities: TUniversities[] = uniData?.data?.universities || [];
+  const { data: catData } = useGetCategoriesQuery({
+    tree: false,
+    select: '_id name',
+  });
+
+  const categories: IFieldCategory[] = catData?.data || [];
+
+  // Fetch programs using RTK Query
+  const { data, isLoading, error } = useGetProgramsQuery({
+    page: pagination.page,
+    limit: pagination.limit,
+    search: searchTerm || undefined,
+    university: universityFilter,
+    category: fieldFilter,
+    degree_type: degreeFilter,
+  });
+
+  const programs: TProgram[] = data?.data || [];
+  const total = data?.pagination?.total || 0;
+
+  const [deleteProgram] = useDeleteProgramMutation();
+
+  // Handle delete action
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteProgram(id).unwrap();
+      toast.success('Program deleted successfully');
+    } catch (err: any) {
+      toast.error(err?.data?.message || 'Failed to delete program');
+    }
+  };
+
+  const degreeTypes = [
+    { value: 'all', label: 'All Degrees' },
+    { value: 'certificate', label: 'Certificate' },
+    { value: 'diploma', label: 'Diploma' },
+    { value: 'bachelor', label: "Bachelor's" },
+    { value: 'master', label: "Master's" },
+    { value: 'phd', label: 'PhD' },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-foreground text-3xl font-bold">Programs</h1>
-          <p className="text-muted-foreground mt-2">
-            Manage degree programs and academic offerings
-          </p>
-        </div>
-        <Link href="/admin/programs/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Add Program
-          </Button>
-        </Link>
-      </div>
+    <div className="space-y-1">
+      <GlobalHeader
+        title="Programs"
+        subTitle="Manage degree programs and academic offerings"
+        buttons={
+          <Link href="/programs/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Program
+            </Button>
+          </Link>
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -144,13 +168,14 @@ export default function ProgramsPage() {
                   <SelectValue placeholder="All Universities" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Universities</SelectItem>
-                  <SelectItem value="University of Technology Malaysia">
-                    UTM
+                  <SelectItem key={'all'} value={'all'}>
+                    All Universities
                   </SelectItem>
-                  <SelectItem value="International University of Business">
-                    IUB
-                  </SelectItem>
+                  {universities.map((uni) => (
+                    <SelectItem key={uni._id} value={uni._id}>
+                      {uni?.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
 
@@ -159,10 +184,11 @@ export default function ProgramsPage() {
                   <SelectValue placeholder="All Degrees" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Degrees</SelectItem>
-                  <SelectItem value="Bachelor's">Bachelor's</SelectItem>
-                  <SelectItem value="Master's">Master's</SelectItem>
-                  <SelectItem value="PhD">PhD</SelectItem>
+                  {degreeTypes.map((degree) => (
+                    <SelectItem key={degree.value} value={degree.value}>
+                      {degree.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
 
@@ -171,130 +197,196 @@ export default function ProgramsPage() {
                   <SelectValue placeholder="All Fields" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Fields</SelectItem>
-                  <SelectItem value="Computer Science & IT">
-                    Computer Science & IT
+                  <SelectItem key={'all'} value={'all'}>
+                    All Categories
                   </SelectItem>
-                  <SelectItem value="Applied Sciences & Professions">
-                    Applied Sciences
-                  </SelectItem>
-                  <SelectItem value="Medicine & Health">
-                    Medicine & Health
-                  </SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat?._id} value={cat?._id}>
+                      {cat?.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              <Button
+                onClick={() => {
+                  setDegreeFilter('all');
+                  setFieldFilter('all');
+                  setUniversityFilter('all');
+                  setSearchTerm('');
+                }}
+              >
+                Clear Filters
+              </Button>
             </div>
           </div>
 
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Program</TableHead>
-                  <TableHead>University</TableHead>
-                  <TableHead>Degree & Field</TableHead>
-                  <TableHead>Duration</TableHead>
-                  <TableHead>Tuition</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-[70px]">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredPrograms.map((program) => (
-                  <TableRow key={program.id}>
-                    <TableCell>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="font-medium">{program.name}</p>
-                          {program.is_featured && (
-                            <Star className="h-4 w-4 fill-current text-yellow-500" />
+          {isLoading && (
+            <div className="py-8 text-center">Loading programs...</div>
+          )}
+
+          {error && (
+            <div className="text-destructive py-8 text-center">
+              Failed to load programs. Please try again.
+            </div>
+          )}
+
+          {!isLoading && !error && (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Program</TableHead>
+                    <TableHead>University</TableHead>
+                    <TableHead>Degree & Field</TableHead>
+                    <TableHead>Duration</TableHead>
+                    <TableHead>Tuition</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="w-[70px]">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {programs.map((program) => (
+                    <TableRow key={program._id}>
+                      <TableCell>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium">{program.name}</p>
+                            {program.is_featured && (
+                              <Star className="h-4 w-4 fill-current text-yellow-500" />
+                            )}
+                          </div>
+                          {program.concentration && (
+                            <p className="text-muted-foreground text-sm">
+                              Concentration: {program.concentration}
+                            </p>
                           )}
                         </div>
-                        {program.concentration && (
-                          <p className="text-muted-foreground text-sm">
-                            Concentration: {program.concentration}
-                          </p>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <p className="font-medium">{program.university_name}</p>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <Badge variant="outline" className="mb-1">
-                          {program.degree_type}
-                        </Badge>
-                        <p className="text-muted-foreground text-sm">
-                          {program.field_category}
-                        </p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
+                      </TableCell>
+                      <TableCell>
                         <p className="font-medium">
-                          {program.duration_display}
+                          {(program.university as any)?.name || 'N/A'}
                         </p>
-                        <Badge variant="secondary" className="text-xs">
-                          {program.study_mode}
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <Badge variant="outline" className="mb-1">
+                            {degreeTypes.find(
+                              (d) => d.value === program.degree_type,
+                            )?.label || program.degree_type}
+                          </Badge>
+                          <p className="text-muted-foreground text-sm">
+                            {(program?.category as any)?.name || 'N/A'}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">
+                            {program.duration_display}
+                          </p>
+                          <Badge variant="secondary" className="text-xs">
+                            {program.study_mode}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <p className="font-medium">
+                          {program.tuition_fee_currency}{' '}
+                          {program.tuition_fee_international?.toLocaleString()}
+                        </p>
+                        <p className="text-muted-foreground text-sm">
+                          International
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={program.is_active ? 'default' : 'secondary'}
+                        >
+                          {program.is_active ? 'Active' : 'Inactive'}
                         </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <p className="font-medium">
-                        {program.tuition_fee_currency}{' '}
-                        {program.tuition_fee_international?.toLocaleString()}
-                      </p>
-                      <p className="text-muted-foreground text-sm">
-                        International
-                      </p>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={program.is_active ? 'default' : 'secondary'}
-                      >
-                        {program.is_active ? 'Active' : 'Inactive'}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link href={`/admin/programs/${program.id}`}>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem asChild>
-                            <Link href={`/admin/programs/${program.id}/edit`}>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link href={`/programs/${program._id}`}>
+                                <Eye className="mr-2 h-4 w-4" />
+                                View Details
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/programs/${program._id}`}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                Edit
+                              </Link>
+                            </DropdownMenuItem>
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button
+                                  size={'sm'}
+                                  className="text-destructive w-full justify-start gap-3"
+                                  variant={'ghost'}
+                                >
+                                  <Trash />
+                                  Delete
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent className="sm:max-w-[425px]">
+                                <DialogHeader>
+                                  <DialogTitle>Delete Program</DialogTitle>
+                                  <DialogDescription className="text-gray-700">
+                                    Are you sure you want to delete "
+                                    {program?.name}"? This action cannot be
+                                    undone.
+                                  </DialogDescription>
+                                </DialogHeader>
 
-          {filteredPrograms.length === 0 && (
+                                <DialogFooter>
+                                  <DialogClose asChild>
+                                    <Button variant="outline">Cancel</Button>
+                                  </DialogClose>
+                                  <DialogClose asChild>
+                                    <Button
+                                      variant="destructive"
+                                      onClick={() => handleDelete(program._id)}
+                                    >
+                                      Delete
+                                    </Button>
+                                  </DialogClose>
+                                </DialogFooter>
+                              </DialogContent>
+                            </Dialog>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+
+          {!isLoading && !error && programs.length === 0 && (
             <div className="text-muted-foreground py-8 text-center">
               No programs found.{' '}
               {searchTerm && 'Try adjusting your search terms or filters.'}
             </div>
           )}
+
+          {/* Pagination Controls */}
+          <GlobalPagination
+            currentPage={pagination.page}
+            itemsPerPage={pagination.limit}
+            totalItems={total}
+            onPageChange={(page, limit) =>
+              setPagination((prev) => ({ ...prev, page, limit }))
+            }
+          />
         </CardContent>
       </Card>
     </div>

@@ -1,31 +1,72 @@
+import { IFieldCategory } from '@/app/field-categories/page';
 import { TUniversities } from './university';
 
-export type TProgram = {
-  _id?: string; // UUID
-  university: string; // UUID (FK -> universities.id)
-  degree_type_id: string; // UUID (FK -> degree_types.id)
-  field_subcategory_id: string; // UUID (FK -> field_subcategories.id)
+// Interface for Admission Requirement subdocument
+interface IAdmissionRequirement {
+  type: string; // e.g., 'academic'
   name: string;
-  concentration?: string | null;
-  slug?: string;
-  description?: string | null;
-  overview?: string | null;
+  description: string;
+  mandatory: boolean;
+}
+
+// Interface for Language Requirement subdocument
+interface ILanguageRequirement {
+  test_type: string; // e.g., 'IELTS', 'TOEFL'
+  overall_score: string;
+  reading: string;
+  writing: string;
+  listening: string;
+  speaking: string;
+}
+
+// Interface for Program document
+export interface TProgram {
+  _id: string;
+  name: string;
+  concentration: string;
+  university: TUniversities; // Reference to University model
+  degree_type: 'phd' | 'master' | 'bachelor' | 'diploma' | 'certificate'; // Could be ObjectId if referencing a DegreeType model, but kept as string based on form
+  category: IFieldCategory; // Reference to FieldSubcategory model
+  description: string; // Rich text/HTML
+  overview: string; // Rich text/HTML
   duration_months: number;
-  duration_display?: string | null; // e.g., "24 months", "2 years"
-  study_mode?: 'full-time' | 'part-time' | 'online' | 'hybrid';
-  attendance_type?: 'on-campus' | 'online' | 'hybrid';
-  language_of_instruction?: string; // default "English"
-  total_credits?: number | null;
-  application_fee?: number | null;
-  tuition_fee_local?: number | null;
-  tuition_fee_international?: number | null;
-  tuition_fee_currency?: string; // default "USD"
-  tuition_fee_period?: 'total' | 'per_year' | 'per_semester' | 'per_month';
-  other_fees?: Record<string, any> | null; // JSON
-  intake_months: number[] | null; // e.g., [1, 5, 9]
-  application_deadline?: Record<string, any> | null; // JSON (flexible structure)
-  is_featured?: boolean;
-  is_active?: boolean;
-  createdAt?: string; // ISO timestamp
-  updatedAt?: string; // ISO timestamp
-};
+  duration_display: string;
+  study_mode: 'full-time' | 'part-time' | 'online' | 'hybrid';
+  attendance_type: 'on-campus' | 'online' | 'hybrid'; // e.g., 'on-campus', 'online'
+  language_of_instruction: string;
+  total_credits: number;
+  application_fee: number;
+  tuition_fee_local: number;
+  tuition_fee_international: number;
+  tuition_fee_currency: string; // e.g., 'USD'
+  tuition_fee_period: 'total' | 'per_year' | 'per_semester' | 'per_month'; // e.g., 'per_year'
+  intake_months: number[]; // Array of month numbers (1-12)
+  is_featured: boolean;
+  is_active: boolean;
+  admission_requirements: IAdmissionRequirement[]; // Array of subdocuments
+  language_requirements: ILanguageRequirement[]; // Array of subdocuments
+}
+
+export interface TCreateProgram {
+  name: string;
+  concentration: string;
+  university: string; // Reference to University model
+  degree_type: 'phd' | 'master' | 'bachelor' | 'diploma' | 'certificate'; // Could be ObjectId if referencing a DegreeType model, but kept as string based on form
+  category: string; // Reference to FieldSubcategory model
+  description: string; // Rich text/HTML
+  overview: string; // Rich text/HTML
+  duration_months: number;
+  duration_display: string;
+  study_mode: 'full-time' | 'part-time' | 'online' | 'hybrid'; // e.g., 'full-time', 'part-time'
+  attendance_type: 'on-campus' | 'online' | 'hybrid'; // e.g., 'on-campus', 'online'
+  language_of_instruction: string;
+  total_credits: number;
+  application_fee: number;
+  tuition_fee_local: number;
+  tuition_fee_international: number;
+  tuition_fee_currency: string; // e.g., 'USD'
+  tuition_fee_period: 'total' | 'per_year' | 'per_semester' | 'per_month'; // e.g., 'per_year'
+  intake_months: number[]; // Array of month numbers (1-12)
+  is_featured: boolean;
+  is_active: boolean;
+}

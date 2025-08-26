@@ -74,12 +74,12 @@ export default function FieldCategoriesPage() {
   const [parent, setParent] = useState<IFieldCategory | null>(null);
   const [deleteCategory] = useDeleteCategoryMutation();
 
-  const { data } = useGetCategoriesQuery(undefined);
+  const { data } = useGetCategoriesQuery({});
 
   const categories: IFieldCategory[] = data?.data || [];
 
   const filteredCategories = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(searchTerm.toLowerCase()),
+    cat.name?.toLowerCase().includes(searchTerm?.toLowerCase()),
   );
 
   const handleDelete = async (id: string) => {
