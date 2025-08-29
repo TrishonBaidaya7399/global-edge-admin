@@ -50,6 +50,7 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
   const [formData, setFormData] = useState<TCreateProgram>({
     name: program?.name || '',
     concentration: program?.concentration || '',
+    average_living_cost: program?.average_living_cost || 0,
     university: program?.university?._id || '',
     degree_type: program?.degree_type || 'certificate',
     category: program?.category?._id || '',
@@ -62,6 +63,7 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     language_of_instruction: program?.language_of_instruction || 'English',
     total_credits: program?.total_credits || 0,
     application_fee: program?.application_fee || 0,
+    tution_info: program?.tution_info || '',
     tuition_fee_local: program?.tuition_fee_local || 0,
     tuition_fee_international: program?.tuition_fee_international || 0,
     tuition_fee_currency: program?.tuition_fee_currency || 'USD',
@@ -110,7 +112,9 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     if (program) {
       setFormData({
         name: program?.name || '',
+        tution_info: program?.tution_info || '',
         concentration: program?.concentration || '',
+        average_living_cost: program?.average_living_cost || 0,
         university: program?.university?._id || '',
         degree_type: program?.degree_type || 'certificate',
         category: program?.category?._id || '',
@@ -192,6 +196,8 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     { value: 11, label: 'November' },
     { value: 12, label: 'December' },
   ];
+
+  console.log(formData?.tution_info);
 
   return (
     <form onSubmit={handleSubmit}>
@@ -710,6 +716,49 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="tution_info">Tution Info</Label>
+                  {/* <Input
+                    id="tution_info"
+                    type="text"
+                    value={formData.tution_info}
+                    onChange={(e) =>
+                      handleInputChange(
+                        'tution_info',
+                        Number.parseFloat(e.target.value),
+                      )
+                    }
+                    placeholder="Write some detailed information about tution fee."
+                    min="0"
+                    step="0.01"
+                  /> */}
+                  <Editor
+                    placeholder="Write some detailed information about tution fee."
+                    content={formData.tution_info}
+                    onChange={(value) =>
+                      handleInputChange('tution_info', value)
+                    }
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="application_fee">
+                    Average cost of living (per year)
+                  </Label>
+                  <Input
+                    id="application_fee"
+                    type="number"
+                    value={formData.average_living_cost || 0}
+                    onChange={(e) =>
+                      handleInputChange(
+                        'average_living_cost',
+                        Number.parseFloat(e.target.value),
+                      )
+                    }
+                    placeholder="100"
+                    min="0"
+                    step="1"
+                  />
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="application_fee">Application Fee</Label>
                   <Input

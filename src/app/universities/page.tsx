@@ -35,14 +35,30 @@ import {
   Trash2,
   Eye,
   Star,
+  Trash,
 } from 'lucide-react';
-import { useGetUniversitiesQuery } from '../store/apis/universityApi';
+import {
+  useDeleteUniversityMutation,
+  useGetUniversitiesQuery,
+} from '../store/apis/universityApi';
 import { TUniversities } from '@/types/university';
 import GlobalPagination from '@/components/global/GlobalPagination';
 import GlobalHeader from '@/components/global/GlobalHeader';
 import { TCountry } from '@/types/country';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { toast } from 'sonner';
 
 export default function UniversitiesPage() {
+  const [deleteUni, { isLoading: isDeleting }] = useDeleteUniversityMutation();
   const [searchTerm, setSearchTerm] = useState('');
   const [pagination, setPagination] = useState({
     page: 1,
@@ -71,6 +87,17 @@ export default function UniversitiesPage() {
       // uni.country.toLowerCase().includes(searchTerm.toLowerCase()) ||
       uni.city?.toLowerCase()?.includes(searchTerm.toLowerCase()),
   );
+
+  const handleDelete = async (id: string) => {
+    try {
+      const res = await deleteUni(id).unwrap();
+      if (res) {
+        toast.success(res.message);
+      }
+    } catch (err: any) {
+      toast.error(err?.data?.message);
+    }
+  };
 
   return (
     <div className="space-y-1">
@@ -191,15 +218,48 @@ export default function UniversitiesPage() {
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem asChild>
-                            <Link href={`/universities/${university._id}/edit`}>
+                            <Link href={`/universities/${university._id}`}>
                               <Edit className="mr-2 h-4 w-4" />
                               Edit
                             </Link>
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
-                          </DropdownMenuItem>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button
+                                size={'sm'}
+                                className="text-destructive w-full justify-start gap-3"
+                                variant={'ghost'}
+                              >
+                                <Trash />
+                                Delete
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-[425px]">
+                              <DialogHeader>
+                                <DialogTitle>Delete University</DialogTitle>
+                                <DialogDescription className="text-gray-700">
+                                  Are you sure you want to delete "
+                                  {university?.name}"? This action cannot be
+                                  undone.
+                                </DialogDescription>
+                              </DialogHeader>
+
+                              <DialogFooter>
+                                <DialogClose asChild>
+                                  <Button variant="outline">Cancel</Button>
+                                </DialogClose>
+                                <DialogClose asChild>
+                                  <Button
+                                    disabled={isDeleting}
+                                    variant="destructive"
+                                    onClick={() => handleDelete(university._id)}
+                                  >
+                                    Delete
+                                  </Button>
+                                </DialogClose>
+                              </DialogFooter>
+                            </DialogContent>
+                          </Dialog>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

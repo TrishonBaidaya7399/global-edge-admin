@@ -35,6 +35,7 @@ export interface TProgram {
   attendance_type: 'on-campus' | 'online' | 'hybrid'; // e.g., 'on-campus', 'online'
   language_of_instruction: string;
   total_credits: number;
+  tution_info: string;
   application_fee: number;
   tuition_fee_local: number;
   tuition_fee_international: number;
@@ -42,6 +43,7 @@ export interface TProgram {
   tuition_fee_period: 'total' | 'per_year' | 'per_semester' | 'per_month'; // e.g., 'per_year'
   intake_months: number[]; // Array of month numbers (1-12)
   is_featured: boolean;
+  average_living_cost: number;
   is_active: boolean;
   admission_requirements: IAdmissionRequirement[]; // Array of subdocuments
   language_requirements: ILanguageRequirement[]; // Array of subdocuments
@@ -50,6 +52,8 @@ export interface TProgram {
 export interface TCreateProgram {
   name: string;
   concentration: string;
+  average_living_cost: number;
+  tution_info: string;
   university: string; // Reference to University model
   degree_type: 'phd' | 'master' | 'bachelor' | 'diploma' | 'certificate'; // Could be ObjectId if referencing a DegreeType model, but kept as string based on form
   category: string; // Reference to FieldSubcategory model

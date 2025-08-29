@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,9 +25,13 @@ import {
 import { Save, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { TUniversities } from '@/types/university';
-import { useAddUniversitiesMutation } from '@/app/store/apis/universityApi';
+import {
+  useAddUniversitiesMutation,
+  useUpdateUniversityMutation,
+} from '@/app/store/apis/universityApi';
 import { useGetCountriesQuery } from '@/app/store/apis/countryApi';
 import { TCountry } from '@/types/country';
+import { toast } from 'sonner';
 
 interface UniversityFormProps {
   university?: TUniversities; // Replace with proper type
@@ -40,7 +44,7 @@ export function UniversityForm({
 }: UniversityFormProps) {
   const [createUni] = useAddUniversitiesMutation();
   const { data: countryData } = useGetCountriesQuery(undefined);
-
+  const [updateUni] = useUpdateUniversityMutation();
   const countries: TCountry[] = countryData?.data?.countries || [];
 
   const router = useRouter();
@@ -66,15 +70,49 @@ export function UniversityForm({
     is_active: university?.is_active ?? true,
   });
 
+  useEffect(() => {
+    if (university) {
+      setFormData({
+        name: university?.name || '',
+        short_name: university?.short_name || '',
+        country: university?.country || '',
+        city: university?.city || '',
+        state_province: university?.state_province || '',
+        logo_url: university?.logo_url || '',
+        banner_image_url: university?.banner_image_url || '',
+        website_url: university?.website_url || '',
+        established_year: university?.established_year || '',
+        university_type: university?.university_type || 'public',
+        accreditation: university?.accreditation || '',
+        ranking_national: university?.ranking_national || 0,
+        ranking_international: university?.ranking_international || 0,
+        total_students: university?.total_students || 0,
+        international_students: university?.international_students || 0,
+        description: university?.description || '',
+        facilities: university?.facilities || '',
+        is_featured: university?.is_featured || false,
+        is_active: university?.is_active ?? true,
+      });
+    }
+  }, [university]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    let res;
     try {
-      const res = await createUni(formData).unwrap();
+      if (university) {
+        res = await updateUni({ id: university._id, data: formData }).unwrap();
+      } else {
+        res = await createUni(formData).unwrap();
+      }
       if (res.data) {
         console.log(res.data);
+        toast.success(res?.message);
+        router.push('/universities');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.log(err);
+      toast.error(err?.response?.data?.message);
     }
   };
 
@@ -247,7 +285,7 @@ export function UniversityForm({
                     )
                   }
                   placeholder="1984"
-                  min="1800"
+                  // min="1800"
                   max={new Date().getFullYear()}
                 />
               </div>
