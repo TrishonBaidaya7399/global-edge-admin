@@ -71,6 +71,13 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     intake_months: program?.intake_months || [],
     is_featured: program?.is_featured || false,
     is_active: program?.is_active ?? true,
+    process_time: program?.process_time || 0,
+    gpa_requirement: program?.gpa_requirement || {
+      type: 'gpa',
+      minScore: 0,
+      score: 0,
+    },
+    work_permit: program?.work_permit || '',
   });
 
   const { data: uniData } = useGetUniversitiesQuery({
@@ -134,6 +141,13 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
         intake_months: program?.intake_months || [],
         is_featured: program?.is_featured || false,
         is_active: program?.is_active ?? true,
+        process_time: program?.process_time || 0,
+        gpa_requirement: program?.gpa_requirement || {
+          type: 'gpa',
+          minScore: 0,
+          score: 0,
+        },
+        work_permit: program?.work_permit || '',
       });
       setAdmissionRequirements(program.admission_requirements);
       setLanguageRequirements(program.language_requirements);
@@ -196,8 +210,6 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     { value: 11, label: 'November' },
     { value: 12, label: 'December' },
   ];
-
-  console.log(formData?.tution_info);
 
   return (
     <form onSubmit={handleSubmit}>
@@ -310,6 +322,33 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Application processing time (hours)</Label>
+                  <Input
+                    value={formData.process_time}
+                    type="number"
+                    min={0}
+                    className="w-full"
+                    placeholder="enter application process time for this program"
+                    onChange={(e) =>
+                      handleInputChange('process_time', e.target.value)
+                    }
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>
+                    Work permit type (if not available, leave empty)
+                  </Label>
+                  <Input
+                    value={formData.work_permit}
+                    type="text"
+                    className="w-full"
+                    placeholder="Example: PGWP, 'OPT', 'CPT', 'PSW', 'Graduate Work Visa', 'Work Rights'"
+                    onChange={(e) =>
+                      handleInputChange('work_permit', e.target.value)
+                    }
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -700,6 +739,64 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                   <Plus className="mr-2 h-4 w-4" />
                   Add Language Test
                 </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>CGPA Requirements</CardTitle>
+                <CardDescription>
+                  Academic and general admission requirements
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Select Type</Label>
+                  <Select
+                    value={formData.gpa_requirement.type}
+                    onValueChange={(val) =>
+                      handleInputChange('gpa_requirement', {
+                        ...formData.gpa_requirement,
+                        type: val,
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue></SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="gpa">GPA</SelectItem>
+                      <SelectItem value="cgpa">CGPA</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Total Score</Label>
+                  <Input
+                    value={formData.gpa_requirement.score}
+                    onChange={(e) =>
+                      handleInputChange('gpa_requirement', {
+                        ...formData.gpa_requirement,
+                        score: e.target.value,
+                      })
+                    }
+                    type="number"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Required Score</Label>
+                  <Input
+                    type="number"
+                    max={formData.gpa_requirement.score}
+                    value={formData.gpa_requirement.minScore}
+                    onChange={(e) =>
+                      handleInputChange('gpa_requirement', {
+                        ...formData.gpa_requirement,
+                        minScore: e.target.value,
+                      })
+                    }
+                  />
+                </div>
               </CardContent>
             </Card>
           </div>

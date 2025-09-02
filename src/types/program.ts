@@ -19,6 +19,12 @@ interface ILanguageRequirement {
   speaking: string;
 }
 
+interface IGPARequirment {
+  type: 'cgpa' | 'gpa';
+  score: number;
+  minScore: number;
+}
+
 // Interface for Program document
 export interface TProgram {
   _id: string;
@@ -45,6 +51,9 @@ export interface TProgram {
   is_featured: boolean;
   average_living_cost: number;
   is_active: boolean;
+  work_permit: string;
+  process_time: number;
+  gpa_requirement: IGPARequirment;
   admission_requirements: IAdmissionRequirement[]; // Array of subdocuments
   language_requirements: ILanguageRequirement[]; // Array of subdocuments
 }
@@ -73,4 +82,7 @@ export interface TCreateProgram {
   intake_months: number[]; // Array of month numbers (1-12)
   is_featured: boolean;
   is_active: boolean;
+  process_time: number;
+  work_permit: string;
+  gpa_requirement: IGPARequirment;
 }
