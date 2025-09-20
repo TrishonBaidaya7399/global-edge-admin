@@ -1,4 +1,5 @@
 import { baseApi } from './baseApi';
+import { tagTypes } from './tagtypes';
 
 const countryApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -7,8 +8,30 @@ const countryApi = baseApi.injectEndpoints({
         url: '/country',
         method: 'GET',
       }),
+      providesTags: [tagTypes.country],
+    }),
+
+    createCountry: build.mutation({
+      query: (data: any) => ({
+        url: '/country/create',
+        method: 'POST',
+        data,
+      }),
+      invalidatesTags: [tagTypes.country],
+    }),
+    updateCountry: build.mutation({
+      query: ({ data, id }: { data: any; id: string }) => ({
+        url: `/country/update/${id}`,
+        method: 'PATCH',
+        data,
+      }),
+      invalidatesTags: [tagTypes.country],
     }),
   }),
 });
 
-export const { useGetCountriesQuery } = countryApi;
+export const {
+  useGetCountriesQuery,
+  useCreateCountryMutation,
+  useUpdateCountryMutation,
+} = countryApi;

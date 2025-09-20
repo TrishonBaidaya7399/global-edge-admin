@@ -35,11 +35,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Plus, Search, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import GlobalHeader from '@/components/global/GlobalHeader';
-import { useGetCountriesQuery } from '../../../store/apis/countryApi';
+import {
+  useCreateCountryMutation,
+  useGetCountriesQuery,
+  useUpdateCountryMutation,
+} from '../../../store/apis/countryApi';
 import { TCountry } from '@/types/country';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
+import { toast } from 'sonner';
 
 export default function CountriesPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -50,6 +55,8 @@ export default function CountriesPage() {
   })[] = data?.data?.countries || [];
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [createCountry] = useCreateCountryMutation();
+  const [updateCountry] = useUpdateCountryMutation();
   const [selectedCountry, setSelectedCountry] = useState<any>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -94,7 +101,34 @@ export default function CountriesPage() {
     setIsDeleteModalOpen(false);
   };
 
-  const handleSaveCountry = async () => {};
+  const handleSaveCountry = async () => {
+    try {
+      let res;
+      if (selectedCountry) {
+        res = await updateCountry({
+          id: selectedCountry._id,
+          data: formData,
+        }).unwrap();
+      } else {
+        res = await createCountry(formData).unwrap();
+      }
+      if (res) {
+        toast.success(res.message);
+        setSelectedCountry(null);
+        setFormData({
+          name: '',
+          code: '',
+          phone_code: '',
+          flag_url: '',
+          is_active: true,
+        });
+        setIsAddEditModalOpen(false);
+      }
+    } catch (err) {
+      console.log(err);
+      toast.error('Failed to create country');
+    }
+  };
 
   return (
     <div className="space-y-1">

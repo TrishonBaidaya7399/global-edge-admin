@@ -3,6 +3,7 @@ export enum tagTypes {
   category = 'category',
   program = 'program',
   Scholarships = 'Scholarships',
+  country = 'country',
 }
 
 export const tagTypesArray = [
@@ -10,4 +11,5 @@ export const tagTypesArray = [
   tagTypes.category,
   tagTypes.program,
   tagTypes.Scholarships,
+  tagTypes.country,
 ];
