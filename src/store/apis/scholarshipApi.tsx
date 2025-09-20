@@ -51,7 +51,7 @@ const scholarshipApi = baseApi.injectEndpoints({
     // Update a scholarship by ID
     updateScholarship: build.mutation<
       ApiResponse<IScholarship>,
-      { id: string; data: Partial<IScholarship> }
+      { id: string; data: Partial<ICreateScholarship> }
     >({
       query: ({ id, data }) => ({
         url: `/scholarship/${id}`,

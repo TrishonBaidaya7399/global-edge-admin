@@ -48,11 +48,14 @@ import {
   MapPin,
   GraduationCap,
   X,
+  Loader,
 } from 'lucide-react';
 import { ICreateScholarship, IScholarship } from '@/types/scholarship';
 import {
   useAddScholarshipMutation,
+  useDeleteScholarshipMutation,
   useGetAllScholarshipsQuery,
+  useUpdateScholarshipMutation,
 } from '@/store/apis/scholarshipApi';
 import { useGetUniversitiesQuery } from '@/store/apis/universityApi';
 import { TUniversities } from '@/types/university';
@@ -61,6 +64,7 @@ import { TProgram } from '@/types/program';
 import Editor from '@/components/editor/Editor';
 import { DatePicker } from '@/components/ui/date-picker';
 import RenderHtml from '@/components/editor/RenderHtml';
+import { toast } from 'sonner';
 
 export default function ScholarshipsPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -74,7 +78,11 @@ export default function ScholarshipsPage() {
     page: 1,
     limit: 20,
   });
-  const [createScholarship] = useAddScholarshipMutation();
+  const [createScholarship, { isLoading: isCreating }] =
+    useAddScholarshipMutation();
+  const [updateScholarship, { isLoading: isUpdating }] =
+    useUpdateScholarshipMutation();
+  const [deleteScholarship] = useDeleteScholarshipMutation();
   const { data } = useGetAllScholarshipsQuery({
     limit: pagination.limit,
     page: pagination.page,
@@ -112,14 +120,48 @@ export default function ScholarshipsPage() {
   const handleAddScholarship = async () => {
     try {
       const res = await createScholarship(formData).unwrap();
+      if (res) {
+        setIsAddModalOpen(false);
+        resetForm();
+      }
+      toast.success(res?.message);
     } catch (err) {
       console.log(err);
     }
   };
 
-  const handleEditScholarship = () => {};
+  const handleEditScholarship = async () => {
+    console.log({ formData });
+    try {
+      const res = await updateScholarship({
+        id: selectedScholarship?._id as string,
+        data: formData,
+      }).unwrap();
+      if (res) {
+        setIsEditModalOpen(false);
+        setSelectedScholarship(null);
+        resetForm();
+      }
+      toast.success(res?.message);
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
-  const handleDeleteScholarship = () => {};
+  const handleDeleteScholarship = async () => {
+    try {
+      const res = await deleteScholarship(
+        selectedScholarship?._id as string,
+      ).unwrap();
+      if (res) {
+        setIsDeleteModalOpen(false);
+        setSelectedScholarship(null);
+        toast.success(res.message);
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   const resetForm = () => {
     setFormData({
@@ -345,7 +387,10 @@ export default function ScholarshipsPage() {
               >
                 Cancel
               </Button>
-              <Button onClick={handleAddScholarship}>Add Scholarship</Button>
+              <Button disabled={isCreating} onClick={handleAddScholarship}>
+                {isCreating && <Loader className="size-4 animate-spin" />}
+                Add Scholarship
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -581,7 +626,12 @@ export default function ScholarshipsPage() {
 
             <div className="space-y-2">
               <Label>Eligibility Criteria</Label>
-              <Editor content={formData.eligibility} />
+              <Editor
+                content={formData.eligibility}
+                onChange={(val) =>
+                  setFormData({ ...formData, eligibility: val })
+                }
+              />
             </div>
           </div>
           <DialogFooter>
