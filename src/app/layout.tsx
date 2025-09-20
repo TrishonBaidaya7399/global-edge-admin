@@ -19,12 +19,7 @@ export default function RootLayout({
       <body className={`antialiased`}>
         <ReduxProvider>
           <Toaster position="top-center" richColors closeButton />
-          <div className="bg-background flex">
-            <Sidebar />
-            <main className="flex-1">
-              <div className="p-3">{children}</div>
-            </main>
-          </div>
+          {children}
         </ReduxProvider>
       </body>
     </html>

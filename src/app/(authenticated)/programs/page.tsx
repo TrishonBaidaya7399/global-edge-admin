@@ -48,12 +48,12 @@ import {
   useGetProgramsQuery,
   useDeleteProgramMutation,
   useCreateProgramMutation,
-} from '../store/apis/programApi';
+} from '../../../store/apis/programApi';
 import { TProgram } from '@/types/program'; // Assuming you have a toast component for notifications
 import { toast } from 'sonner';
-import { useGetUniversitiesQuery } from '../store/apis/universityApi';
+import { useGetUniversitiesQuery } from '../../../store/apis/universityApi';
 import { TUniversities } from '@/types/university';
-import { useGetCategoriesQuery } from '../store/apis/categoryApi';
+import { useGetCategoriesQuery } from '../../../store/apis/categoryApi';
 import { IFieldCategory } from '../field-categories/page';
 import GlobalPagination from '@/components/global/GlobalPagination';
 import {

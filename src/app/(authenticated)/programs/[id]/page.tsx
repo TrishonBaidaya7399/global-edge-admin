@@ -1,8 +1,8 @@
 'use client';
-import { useGetProgramByIdQuery } from '@/app/store/apis/programApi';
 import { ProgramForm } from '@/components/admin/program-form';
 import GlobalHeader from '@/components/global/GlobalHeader';
 import { Button } from '@/components/ui/button';
+import { useGetProgramByIdQuery } from '@/store/apis/programApi';
 import { TProgram } from '@/types/program';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';

@@ -14,9 +14,9 @@ const instance = axios.create({
 instance.interceptors.request.use(
   (config) => {
     // Example: attach token if exists
-    const token = localStorage.getItem('accessToken');
+    const token = localStorage.getItem('go_study_token');
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = token;
     }
     return config;
   },

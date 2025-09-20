@@ -171,3 +171,79 @@
     @apply bg-background text-foreground;
   }
 }
+
+.html_render ul,
+.html_render li {
+  list-style-type: initial;
+  list-style: initial;
+  margin-left: 15px;
+  line-height: 30px;
+}
+
+.html_render h1 {
+  font-size: 2rem !important;
+}
+.html_render a,
+.html_render a strong,
+.html_render a h1,
+.html_render a h3,
+.html_render a h4,
+.html_render a h5,
+.html_render a h6,
+.html_render a p,
+.html_render a small,
+.html_render a li,
+.html_render a span {
+  color: blue !important;
+}
+.html_render hr {
+  margin: 1rem 0 !important;
+}
+
+.html_render h2 {
+  font-size: 1.5rem !important;
+}
+
+.html_render h3 {
+  font-size: 1.17rem !important;
+}
+
+.html_render h4 {
+  font-size: 1rem !important;
+}
+.html_render strong {
+  color: var(--black) !important;
+}
+
+.html_render h5 {
+  font-size: 0.83rem !important;
+}
+
+.html_render h6 {
+  font-size: 0.67rem !important;
+}
+
+.html_render p {
+  font-size: 1rem !important;
+}
+
+.html_render span {
+  color: var(--black) !important;
+}
+
+.html_render li {
+  font-size: 1rem !important;
+}
+
+.html_render blockquote {
+  font-size: 1.25rem !important;
+}
+
+.html_render pre,
+.html_render code {
+  font-size: 0.875rem !important;
+}
+
+.html_render small {
+  font-size: 0.8rem !important;
+}

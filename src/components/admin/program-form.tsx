@@ -27,17 +27,17 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Save, ArrowLeft, Plus, X } from 'lucide-react';
 import Link from 'next/link';
-import { useGetUniversitiesQuery } from '@/app/store/apis/universityApi';
 import { TUniversities } from '@/types/university';
-import { useGetCategoriesQuery } from '@/app/store/apis/categoryApi';
 import Editor from '../editor/Editor';
-import { IFieldCategory } from '@/app/field-categories/page';
+import { toast } from 'sonner';
+import { TCreateProgram, TProgram } from '@/types/program';
 import {
   useCreateProgramMutation,
   useUpdateProgramMutation,
-} from '@/app/store/apis/programApi';
-import { toast } from 'sonner';
-import { TCreateProgram, TProgram } from '@/types/program';
+} from '@/store/apis/programApi';
+import { useGetUniversitiesQuery } from '@/store/apis/universityApi';
+import { useGetCategoriesQuery } from '@/store/apis/categoryApi';
+import { IFieldCategory } from '@/app/(authenticated)/field-categories/page';
 
 interface ProgramFormProps {
   program?: TProgram; // Replace with proper type
@@ -78,6 +78,7 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
       score: 0,
     },
     work_permit: program?.work_permit || '',
+    faqs: program?.faqs || [],
   });
 
   const { data: uniData } = useGetUniversitiesQuery({
@@ -115,6 +116,10 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     },
   ]);
 
+  const [faqs, setFaqs] = useState<{ question: string; answer: string }[]>(
+    program?.faqs || [],
+  );
+
   useEffect(() => {
     if (program) {
       setFormData({
@@ -148,9 +153,11 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
           score: 0,
         },
         work_permit: program?.work_permit || '',
+        faqs: program?.faqs || [],
       });
       setAdmissionRequirements(program.admission_requirements);
       setLanguageRequirements(program.language_requirements);
+      setFaqs(program.faqs || []);
     }
   }, [program]);
 
@@ -160,6 +167,7 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
       ...formData,
       admissionRequirements,
       languageRequirements,
+      faqs,
     };
 
     try {
@@ -196,6 +204,24 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
     }));
   };
 
+  const addFaq = () => {
+    setFaqs([...faqs, { question: '', answer: '' }]);
+  };
+
+  const updateFaq = (
+    index: number,
+    field: 'question' | 'answer',
+    value: string,
+  ) => {
+    const updatedFaqs = [...faqs];
+    updatedFaqs[index][field] = value;
+    setFaqs(updatedFaqs);
+  };
+
+  const removeFaq = (index: number) => {
+    setFaqs(faqs.filter((_, i) => i !== index));
+  };
+
   const months = [
     { value: 1, label: 'January' },
     { value: 2, label: 'February' },
@@ -214,11 +240,12 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
   return (
     <form onSubmit={handleSubmit}>
       <Tabs defaultValue="basic" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="basic">Basic Info</TabsTrigger>
           <TabsTrigger value="academic">Academic Details</TabsTrigger>
           <TabsTrigger value="requirements">Requirements</TabsTrigger>
           <TabsTrigger value="financial">Financial & Status</TabsTrigger>
+          <TabsTrigger value="faqs">FAQs</TabsTrigger>
         </TabsList>
 
         <TabsContent value="basic" className="space-y-4">
@@ -365,7 +392,6 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                 <div className="space-y-2">
                   <Label htmlFor="description">Short Description</Label>
                   <Editor
-                    // id="description"
                     className="max-h-[500px]"
                     content={formData.description || ''}
                     onChange={(value) =>
@@ -814,23 +840,9 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="tution_info">Tution Info</Label>
-                  {/* <Input
-                    id="tution_info"
-                    type="text"
-                    value={formData.tution_info}
-                    onChange={(e) =>
-                      handleInputChange(
-                        'tution_info',
-                        Number.parseFloat(e.target.value),
-                      )
-                    }
-                    placeholder="Write some detailed information about tution fee."
-                    min="0"
-                    step="0.01"
-                  /> */}
+                  <Label htmlFor="tution_info">Tuition Info</Label>
                   <Editor
-                    placeholder="Write some detailed information about tution fee."
+                    placeholder="Write some detailed information about tuition fee."
                     content={formData.tution_info}
                     onChange={(value) =>
                       handleInputChange('tution_info', value)
@@ -1000,6 +1012,59 @@ export function ProgramForm({ program, isEditing = false }: ProgramFormProps) {
                     }
                   />
                 </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="faqs" className="space-y-6">
+          <div className="grid grid-cols-1 gap-6">
+            {/* FAQs */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Frequently Asked Questions</CardTitle>
+                <CardDescription>
+                  Add frequently asked questions and answers for the program
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {faqs.map((faq, index) => (
+                  <div key={index} className="space-y-3 rounded-lg border p-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 space-y-2">
+                        <Input
+                          placeholder="Question"
+                          value={faq.question}
+                          onChange={(e) =>
+                            updateFaq(index, 'question', e.target.value)
+                          }
+                          required
+                        />
+                        <Textarea
+                          placeholder="Answer"
+                          value={faq.answer}
+                          onChange={(e) =>
+                            updateFaq(index, 'answer', e.target.value)
+                          }
+                          rows={4}
+                          required
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeFaq(index)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" onClick={addFaq}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add FAQ
+                </Button>
               </CardContent>
             </Card>
           </div>

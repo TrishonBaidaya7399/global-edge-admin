@@ -40,6 +40,11 @@ const navigation = [
     icon: GraduationCap,
   },
   {
+    name: 'Scholarships',
+    href: '/scholarships',
+    icon: GraduationCap,
+  },
+  {
     name: 'Applications',
     href: '/applications',
     icon: FileText,

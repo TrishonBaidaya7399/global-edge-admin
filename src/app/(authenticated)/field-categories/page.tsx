@@ -43,7 +43,7 @@ import {
 import {
   useDeleteCategoryMutation,
   useGetCategoriesQuery,
-} from '../store/apis/categoryApi';
+} from '../../../store/apis/categoryApi';
 import CreateUpdateCategoryForm from '@/components/category/createUpdateCategory';
 import GlobalHeader from '@/components/global/GlobalHeader';
 import {

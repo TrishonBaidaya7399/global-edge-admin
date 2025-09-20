@@ -1,4 +1,4 @@
-import { IFieldCategory } from '@/app/field-categories/page';
+import { IFieldCategory } from '@/app/(authenticated)/field-categories/page';
 import { TUniversities } from './university';
 
 // Interface for Admission Requirement subdocument
@@ -56,6 +56,10 @@ export interface TProgram {
   gpa_requirement: IGPARequirment;
   admission_requirements: IAdmissionRequirement[]; // Array of subdocuments
   language_requirements: ILanguageRequirement[]; // Array of subdocuments
+  faqs: {
+    question: string;
+    answer: string;
+  }[];
 }
 
 export interface TCreateProgram {
@@ -85,4 +89,8 @@ export interface TCreateProgram {
   process_time: number;
   work_permit: string;
   gpa_requirement: IGPARequirment;
+  faqs: {
+    question: string;
+    answer: string;
+  }[];
 }

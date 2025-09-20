@@ -1,7 +1,7 @@
 'use client';
-import { useGetSingleUniversityQuery } from '@/app/store/apis/universityApi';
 import { UniversityForm } from '@/components/admin/university-form';
 import GlobalHeader from '@/components/global/GlobalHeader';
+import { useGetSingleUniversityQuery } from '@/store/apis/universityApi';
 import { useParams } from 'next/navigation';
 import React from 'react';
 

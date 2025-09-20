@@ -42,11 +42,11 @@ import {
   Calendar,
   Filter,
 } from 'lucide-react';
-import { useGetAllApplicationsQuery } from '../store/apis/application';
+import { useGetAllApplicationsQuery } from '../../../store/apis/application';
 import { IApplication } from '@/types/application';
 import GlobalPagination from '@/components/global/GlobalPagination';
 import GlobalHeader from '@/components/global/GlobalHeader';
-import { useGetProgramsQuery } from '../store/apis/programApi';
+import { useGetProgramsQuery } from '../../../store/apis/programApi';
 import { TProgram } from '@/types/program';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { DateRange } from 'react-day-picker';

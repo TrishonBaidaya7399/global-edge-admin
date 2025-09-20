@@ -40,7 +40,7 @@ import {
 import {
   useDeleteUniversityMutation,
   useGetUniversitiesQuery,
-} from '../store/apis/universityApi';
+} from '../../../store/apis/universityApi';
 import { TUniversities } from '@/types/university';
 import GlobalPagination from '@/components/global/GlobalPagination';
 import GlobalHeader from '@/components/global/GlobalHeader';

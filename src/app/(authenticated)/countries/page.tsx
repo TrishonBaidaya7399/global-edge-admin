@@ -35,7 +35,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Plus, Search, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import GlobalHeader from '@/components/global/GlobalHeader';
-import { useGetCountriesQuery } from '../store/apis/countryApi';
+import { useGetCountriesQuery } from '../../../store/apis/countryApi';
 import { TCountry } from '@/types/country';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';

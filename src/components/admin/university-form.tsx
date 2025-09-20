@@ -25,13 +25,13 @@ import {
 import { Save, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { TUniversities } from '@/types/university';
+import { TCountry } from '@/types/country';
+import { toast } from 'sonner';
 import {
   useAddUniversitiesMutation,
   useUpdateUniversityMutation,
-} from '@/app/store/apis/universityApi';
-import { useGetCountriesQuery } from '@/app/store/apis/countryApi';
-import { TCountry } from '@/types/country';
-import { toast } from 'sonner';
+} from '@/store/apis/universityApi';
+import { useGetCountriesQuery } from '@/store/apis/countryApi';
 
 interface UniversityFormProps {
   university?: TUniversities; // Replace with proper type

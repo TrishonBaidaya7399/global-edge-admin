@@ -16,14 +16,14 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { IFieldCategory } from '@/app/field-categories/page';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { toast } from 'sonner';
+import { Label } from '../ui/label';
+import { IFieldCategory } from '@/app/(authenticated)/field-categories/page';
 import {
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
-} from '@/app/store/apis/categoryApi';
-import { toast } from 'sonner';
-import { Label } from '../ui/label';
+} from '@/store/apis/categoryApi';
 
 // Form validation schema
 const categorySchema = z.object({
