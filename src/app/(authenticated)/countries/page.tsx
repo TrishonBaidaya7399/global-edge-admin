@@ -37,6 +37,7 @@ import { Plus, Search, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import GlobalHeader from '@/components/global/GlobalHeader';
 import {
   useCreateCountryMutation,
+  useDeleteCountryMutation,
   useGetCountriesQuery,
   useUpdateCountryMutation,
 } from '../../../store/apis/countryApi';
@@ -57,6 +58,7 @@ export default function CountriesPage() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [createCountry] = useCreateCountryMutation();
   const [updateCountry] = useUpdateCountryMutation();
+  const [deleteCountry] = useDeleteCountryMutation();
   const [selectedCountry, setSelectedCountry] = useState<any>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -95,10 +97,18 @@ export default function CountriesPage() {
     setIsDeleteModalOpen(true);
   };
 
-  const handleConfirmDelete = () => {
-    // TODO: Implement delete logic
-    console.log('[v0] Deleting country:', selectedCountry);
-    setIsDeleteModalOpen(false);
+  const handleConfirmDelete = async () => {
+    try {
+      const res = await deleteCountry(selectedCountry._id).unwrap();
+      if (res) {
+        toast.success(res?.message);
+        setSelectedCountry(null);
+        setIsDeleteModalOpen(false);
+      }
+    } catch (err) {
+      console.log(err);
+      toast.error('Failed to delete country');
+    }
   };
 
   const handleSaveCountry = async () => {

@@ -27,6 +27,13 @@ const countryApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [tagTypes.country],
     }),
+    deleteCountry: build.mutation({
+      query: (id: string) => ({
+        url: `/country/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: [tagTypes.country],
+    }),
   }),
 });
 
@@ -34,4 +41,5 @@ export const {
   useGetCountriesQuery,
   useCreateCountryMutation,
   useUpdateCountryMutation,
+  useDeleteCountryMutation,
 } = countryApi;
