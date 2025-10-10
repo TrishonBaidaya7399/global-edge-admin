@@ -224,11 +224,11 @@ export default function ProgramsPage() {
             <div className="py-8 text-center">Loading programs...</div>
           )}
 
-          {error && (
+          {/* {error && (
             <div className="text-destructive py-8 text-center">
               Failed to load programs. Please try again.
             </div>
-          )}
+          )} */}
 
           {!isLoading && !error && (
             <div className="rounded-md border">

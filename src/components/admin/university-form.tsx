@@ -32,6 +32,7 @@ import {
   useUpdateUniversityMutation,
 } from '@/store/apis/universityApi';
 import { useGetCountriesQuery } from '@/store/apis/countryApi';
+import UploadThumbnail from '../global/ThumbnailUpload';
 
 interface UniversityFormProps {
   university?: TUniversities; // Replace with proper type
@@ -224,26 +225,25 @@ export function UniversityForm({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="logo_url">Logo URL</Label>
-              <Input
-                id="logo_url"
-                value={formData.logo_url}
-                onChange={(e) => handleInputChange('logo_url', e.target.value)}
-                placeholder="https://example.com/logo.png"
-                type="url"
+              <Label htmlFor="logo_url">Logo</Label>
+              <UploadThumbnail
+                placeholder="Click to upload logo"
+                value={formData.logo_url || ''}
+                onChange={(val) =>
+                  setFormData((prev) => ({ ...prev, logo_url: val }))
+                }
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="banner_image_url">Banner Image URL</Label>
-              <Input
-                id="banner_image_url"
-                value={formData.banner_image_url}
-                onChange={(e) =>
-                  handleInputChange('banner_image_url', e.target.value)
+              <Label htmlFor="banner_image_url">Banner Image</Label>
+              <UploadThumbnail
+                placeholder="Click to upload banner image"
+                value={formData.banner_image_url || ''}
+                onChange={(val) =>
+                  setFormData((prev) => ({ ...prev, banner_image_url: val }))
                 }
-                placeholder="https://example.com/banner.jpg"
-                type="url"
+                ratio="16:9"
               />
             </div>
 

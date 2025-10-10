@@ -46,6 +46,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
 import { toast } from 'sonner';
+import UploadThumbnail from '@/components/global/ThumbnailUpload';
 
 export default function CountriesPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -260,7 +261,7 @@ export default function CountriesPage() {
 
       {/* ================================== */}
       <Dialog open={isAddEditModalOpen} onOpenChange={setIsAddEditModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>
               {selectedCountry ? 'Edit Country' : 'Add New Country'}
@@ -322,15 +323,14 @@ export default function CountriesPage() {
               <Label htmlFor="flag_url" className="text-right">
                 Flag URL
               </Label>
-              <Input
-                id="flag_url"
-                value={formData.flag_url}
-                onChange={(e) =>
-                  setFormData({ ...formData, flag_url: e.target.value })
-                }
-                className="col-span-3"
-                placeholder="https://..."
-              />
+              <div className="col-span-3">
+                <UploadThumbnail
+                  value={formData.flag_url}
+                  onChange={(val) =>
+                    setFormData((prev) => ({ ...prev, flag_url: val }))
+                  }
+                />
+              </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="is_active" className="text-right">
