@@ -227,6 +227,7 @@ export function UniversityForm({
             <div className="space-y-2">
               <Label htmlFor="logo_url">Logo</Label>
               <UploadThumbnail
+                ratio="16:6"
                 placeholder="Click to upload logo"
                 value={formData.logo_url || ''}
                 onChange={(val) =>

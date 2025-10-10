@@ -314,7 +314,7 @@ const UploadThumbnail = ({
                   id="thumbnail-upload"
                   name="thumbnail"
                   type="file"
-                  accept="image/jpeg,image/png,image/gif"
+                  accept="image/jpeg,image/png,image/gif,image/svg+xml"
                   className="sr-only"
                   onChange={handleThumbnailChange}
                 />
